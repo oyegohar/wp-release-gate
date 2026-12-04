@@ -1,0 +1,13 @@
+{
+  "name": "wp-release-gate",
+  "version": "1.0.0",
+  "description": "A release gate for WordPress plugins: WordPress.org review, security audit, automated checks, accessibility and fresh-eyes walkthrough, real-site tests and a go/no-go critic.",
+  "author": {
+    "name": "Husnain Gohar",
+    "url": "https://husnaingohar.com"
+  },
+  "homepage": "https://github.com/oyegohar/wp-release-gate",
+  "repository": "https://github.com/oyegohar/wp-release-gate",
+  "license": "MIT",
+  "keywords": ["wordpress", "plugin", "release", "audit", "security", "accessibility", "plugin-check", "phpcs", "phpstan"]
+}

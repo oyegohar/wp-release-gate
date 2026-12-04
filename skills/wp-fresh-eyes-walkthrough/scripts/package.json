@@ -1,0 +1,10 @@
+{
+	"name": "wp-release-gate-browser",
+	"private": true,
+	"type": "module",
+	"description": "Playwright and axe-core for the walkthrough and accessibility scan.",
+	"dependencies": {
+		"axe-core": "4.14.1",
+		"playwright": "1.59.1"
+	}
+}

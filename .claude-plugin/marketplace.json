@@ -1,0 +1,14 @@
+{
+  "name": "wp-release-gate",
+  "owner": {
+    "name": "Husnain Gohar"
+  },
+  "description": "Release tools for WordPress plugin developers: reviews, checks, tests and a go/no-go verdict before anything ships.",
+  "plugins": [
+    {
+      "name": "wp-release-gate",
+      "source": "./",
+      "description": "A release gate for WordPress plugins: reviews, checks, tests and a go/no-go verdict before anything ships."
+    }
+  ]
+}

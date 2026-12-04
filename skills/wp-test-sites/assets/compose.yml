@@ -1,0 +1,72 @@
+# Two throwaway WordPress sites for release tests, on this computer only:
+#   min     the plugin's minimum WordPress and PHP (from its "Requires at least" / "Requires PHP")
+#   latest  the newest WordPress on a current PHP, with Plugin Check installed
+# Start them with scripts/setup-sites.sh, which sets the variables below and installs WordPress.
+# Apache listens on the same port inside and outside the container, so WordPress can reach itself
+# (WP-Cron, loopback requests, Site Health) at the address it knows.
+name: wrg
+
+x-site: &site
+  depends_on:
+    db:
+      condition: service_healthy
+  environment: &env
+    WORDPRESS_DB_HOST: db
+    WORDPRESS_DB_USER: root
+    WORDPRESS_DB_PASSWORD: wrg-test-only
+    WORDPRESS_DEBUG: "1"
+    WORDPRESS_CONFIG_EXTRA: |
+      define( 'WP_DEBUG_LOG', true );
+      define( 'WP_DEBUG_DISPLAY', false );
+      define( 'AUTOMATIC_UPDATER_DISABLED', true ); // A test site stays on the version it was set to.
+
+services:
+  db:
+    image: mariadb:10.11
+    container_name: wrg-db
+    environment:
+      MARIADB_ROOT_PASSWORD: wrg-test-only
+    volumes:
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - wrg-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 40
+
+  min:
+    <<: *site
+    image: wordpress:php${MIN_PHP:-7.4}-apache
+    container_name: wrg-min
+    ports: ["127.0.0.1:${MIN_PORT:-8081}:${MIN_PORT:-8081}"]
+    environment:
+      <<: *env
+      WORDPRESS_DB_NAME: wrg_min
+    command: >-
+      bash -c "sed -i 's/^Listen 80$$/Listen ${MIN_PORT:-8081}/' /etc/apache2/ports.conf
+      && sed -i 's/:80>/:${MIN_PORT:-8081}>/' /etc/apache2/sites-enabled/000-default.conf
+      && exec docker-entrypoint.sh apache2-foreground"
+    volumes:
+      - wrg-min:/var/www/html
+      - ${PLUGIN_DIR:?Set PLUGIN_DIR to the unpacked plugin build}:/var/www/html/wp-content/plugins/${PLUGIN_SLUG:?Set PLUGIN_SLUG}:ro
+
+  latest:
+    <<: *site
+    image: wordpress:php${LATEST_PHP:-8.4}-apache
+    container_name: wrg-latest
+    ports: ["127.0.0.1:${LATEST_PORT:-8082}:${LATEST_PORT:-8082}"]
+    environment:
+      <<: *env
+      WORDPRESS_DB_NAME: wrg_latest
+    command: >-
+      bash -c "sed -i 's/^Listen 80$$/Listen ${LATEST_PORT:-8082}/' /etc/apache2/ports.conf
+      && sed -i 's/:80>/:${LATEST_PORT:-8082}>/' /etc/apache2/sites-enabled/000-default.conf
+      && exec docker-entrypoint.sh apache2-foreground"
+    volumes:
+      - wrg-latest:/var/www/html
+      - ${PLUGIN_DIR:?Set PLUGIN_DIR to the unpacked plugin build}:/var/www/html/wp-content/plugins/${PLUGIN_SLUG:?Set PLUGIN_SLUG}:ro
+
+volumes:
+  wrg-db:
+  wrg-min:
+  wrg-latest:

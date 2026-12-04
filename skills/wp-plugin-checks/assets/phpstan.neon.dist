@@ -1,0 +1,30 @@
+# PHPStan for a WordPress plugin. Copy next to your plugin's source (not into the shipped zip) as phpstan.neon.dist,
+# then run from the tools folder:
+#   vendor/bin/phpstan analyse -c /path/to/phpstan.neon.dist --memory-limit=2G /path/to/unpacked/plugin
+# The WordPress extension (szepeviktor/phpstan-wordpress) loads through phpstan/extension-installer.
+#
+# First run on an existing plugin: read every finding, fix the real bugs, then record the rest as reviewed:
+#   vendor/bin/phpstan analyse -c ... --generate-baseline=/path/to/phpstan-baseline.neon /path/to/plugin
+# and replace each baseline `path:` prefix with `*/<plugin-slug>/` so it matches wherever the build is unpacked.
+# From then on only NEW findings fail the check.
+includes:
+    # - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    phpVersion:
+        min: 70400   # Your "Requires PHP" (70400 = 7.4).
+        max: 80599
+    bootstrapFiles:
+        - phpstan-bootstrap.php
+    scanFiles:
+        # Only if the plugin calls them (paths are relative to PHPStan in the tools folder):
+        - %rootDir%/../../php-stubs/woocommerce-stubs/woocommerce-stubs.php
+        - %rootDir%/../../php-stubs/wp-cli-stubs/wp-cli-stubs.php
+        - %rootDir%/../../php-stubs/wp-cli-stubs/wp-cli-commands-stubs.php
+    excludePaths:
+        analyseAndScan:
+            - */vendor/*
+            - */node_modules/*
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
